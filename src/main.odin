@@ -102,7 +102,7 @@ main :: proc() {
 	case .Dump_Config:
 		cmd_dump_config(&options, context.allocator)
 	case .Generate_Config:
-		cmd_generate_config()
+		cmd_generate_config(&options, context.allocator)
 	case .List_Assignments:
 		cmd_list_assignments()
 	case .List_Courses:
