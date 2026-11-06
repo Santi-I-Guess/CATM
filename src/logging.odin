@@ -1,3 +1,5 @@
+// logging and printing functions
+
 package catm
 
 import "core:fmt"
@@ -18,15 +20,21 @@ print_log_msg :: proc(the_fmt: string, the_args: ..any) {
 }
 
 print_help :: proc() {
-	fmt.eprintf("catm: the canvas assignment manager\n\n")
+	fmt.eprintf("catm: the canvas assignment manager\n")
 	fmt.eprintf("commands:\n")
 	fmt.eprintf("    dump-config: print out config\n")
-	fmt.eprintf("    generate-config: generate new config at ~/.config/catm/config.json\n")
+	fmt.eprintf("    generate-config: generate new config at $HOME/.config/catm/config.json\n")
 	fmt.eprintf("    list-assignments: list stored assignments\n")
 	fmt.eprintf("    list-courses: list stored courses\n")
-	fmt.eprintf("    update-assignments: make HTTPS request for assignments of stored courses\n")
-	fmt.eprintf("    update-courses: make HTTPS request for courses\n")
+	fmt.eprintf("    update-assignments: request assignments of stored courses\n")
+	fmt.eprintf("    update-courses: request courses and associated assignment groups\n")
 	fmt.eprintf("    help: print this help screen\n")
 	fmt.eprintf("options:\n")
 	fmt.eprintf("    -v, --verbose: print HTTPS request info and preview files before writing\n")
+	fmt.eprintf("config fields:\n")
+	fmt.eprintf("    access_token: canvas api token used for HTTPS requests\n")
+	fmt.eprintf("    canvas_url: canvas API endpoint for your institution,\n")
+	fmt.eprintf("                usually in the form subdom.domain.topdom/api/vX\n")
+	fmt.eprintf("    courses: stores course info for update-assignments\n")
+	fmt.eprintf("    rec_window: for list-assignments, only show assignments due within N days\n")
 }

@@ -100,9 +100,9 @@ main :: proc() {
 		print_help()
 		os.exit(1)
 	case .Dump_Config:
-		cmd_dump_config(&options, context.allocator)
+		cmd_dump_config(&options, allocator=context.allocator)
 	case .Generate_Config:
-		cmd_generate_config(&options, context.allocator)
+		cmd_generate_config(&options, allocator=context.allocator)
 	case .List_Assignments:
 		cmd_list_assignments()
 	case .List_Courses:
@@ -110,6 +110,6 @@ main :: proc() {
 	case .Update_Assignments:
 		cmd_update_assignments()
 	case .Update_Courses:
-		cmd_update_courses()
+		cmd_update_courses(&options, allocator=context.allocator)
 	}
 }
