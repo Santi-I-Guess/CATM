@@ -6,28 +6,20 @@ import "core:encoding/json"
 import "core:fmt"
 import "core:os"
 
-// basic course info
-Course_Info :: struct {
-	name: string `json:"name"`,
-	course_id: int `json:"course_id"`,
-	assignment_groups: []int `json:"assignment_groups"`,
-}
-
 // representation of config.json
 Config :: struct {
 	access_token: string `json:"access_token"`,
 	rec_window: int `json:"rec_window"`,
-	canvas_url: string `json:"canvas_url"`,
+	canvas_api_url: string `json:"canvas_api_url"`,
 	courses: []Course_Info `json:"courses"`,
 }
 
 destroy_config :: proc(config: ^Config) { delete(config.access_token)
 	for &i in config.courses {
 		delete(i.name)
-		delete(i.assignment_groups)
 	}
 	delete(config.courses)
-	delete(config.canvas_url)
+	delete(config.canvas_api_url)
 }
 
 read_config_file :: proc(options: ^Options, allocator := context.allocator) -> Config {
@@ -67,7 +59,6 @@ write_config_file :: proc(options: ^Options, config: ^Config, allocator := conte
 	}
 
 	// 1. ask for confirmation
-	fmt.eprintf("Write to $HOME/.config/catm/config.json? [y/N]: ")
 	response_buffer: [32]byte
 	response := get_user_input("Write to $HOME/.config/catm/config.json? [y/N]: ", response_buffer[:], allocator)
 	if !(response[0] == 'y' || response[0] == 'Y') {
@@ -75,7 +66,7 @@ write_config_file :: proc(options: ^Options, config: ^Config, allocator := conte
 	}
 
 	// 2. if yes, write to config file
-	config_file, err_2 := os.open(config_path, {.Write, .Trunc})
+	config_file, err_2 := os.open(config_path, {.Write, .Trunc, .Create})
 	if err_2 != nil {
 		print_error_msg("failed to open $HOME/.config/catm/config.json\n")
 		os.exit(1)

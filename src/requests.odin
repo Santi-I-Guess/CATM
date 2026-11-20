@@ -40,6 +40,7 @@ Curl_Handle :: struct {
 	hcurl: ^curl.CURL,
 	url: cstring,
 	headers: [dynamic]cstring,
+	parameters: [dynamic]cstring,
 	data: [dynamic]u8,
 }
 
@@ -48,6 +49,7 @@ ch_init :: proc(curl_handle: ^Curl_Handle, allocator := context.allocator) {
 	curl_handle.hcurl = curl.easy_init()
 	curl_handle.url = ""
 	curl_handle.headers = make([dynamic]cstring, 0, 4, allocator=allocator)
+	curl_handle.parameters = make([dynamic]cstring, 0, 4, allocator=allocator)
 	curl_handle.data = make([dynamic]u8, 0, 16, allocator=allocator)
 }
 
@@ -55,7 +57,11 @@ ch_delete :: proc(curl_handle: ^Curl_Handle) {
 	for &i in curl_handle.headers {
 		delete(i)
 	}
+	for &i in curl_handle.parameters {
+		delete(i)
+	}
 	delete(curl_handle.headers)
+	delete(curl_handle.parameters)
 	delete(curl_handle.data)
 	delete(curl_handle.url)
 	curl.easy_cleanup(curl_handle.hcurl)
@@ -64,6 +70,27 @@ ch_delete :: proc(curl_handle: ^Curl_Handle) {
 ch_add_header :: proc(curl_handle: ^Curl_Handle, the_fmt: string, the_args: ..any) {
 	header := acprintf(the_fmt, ..the_args, allocator=curl_handle.allocator)
 	append(&curl_handle.headers, header)
+}
+
+ch_add_parameter :: proc(curl_handle: ^Curl_Handle, the_fmt: string, the_args: ..any) {
+	parameter := acprintf(the_fmt, ..the_args, allocator=curl_handle.allocator)
+	append(&curl_handle.parameters, parameter)
+}
+
+_ch_construct_url :: proc(curl_handle: ^Curl_Handle) -> cstring {
+	builder: strings.Builder
+	strings.builder_init(&builder, allocator=curl_handle.allocator)
+	strings.write_string(&builder, string(curl_handle.url))
+	strings.write_byte(&builder, '?')
+	for i, idx in curl_handle.parameters {
+		strings.write_string(&builder, string(i))
+		if idx < len(curl_handle.parameters) {
+			strings.write_byte(&builder, '&')
+		}
+	}
+	final_url := strings.clone_to_cstring(strings.to_string(builder))
+	strings.builder_destroy(&builder)
+	return final_url
 }
 
 ch_perform :: proc(curl_handle: ^Curl_Handle, verbose_mode: bool) -> curl.code {
@@ -82,7 +109,10 @@ ch_perform :: proc(curl_handle: ^Curl_Handle, verbose_mode: bool) -> curl.code {
 	for &i in curl_handle.headers[:] {
 		chunk = curl.slist_append(chunk, i)
 	}
-	curl.easy_setopt(curl_handle.hcurl, .URL, curl_handle.url)
+
+	final_url := _ch_construct_url(curl_handle)
+	defer delete(final_url)
+	curl.easy_setopt(curl_handle.hcurl, .URL, final_url)
 	curl.easy_setopt(curl_handle.hcurl, .USERAGENT, "curl/8.22.0")
 	curl.easy_setopt(curl_handle.hcurl, .WRITEFUNCTION, writeback_proc)
 	curl.easy_setopt(curl_handle.hcurl, .WRITEDATA, &wdata)
@@ -91,6 +121,9 @@ ch_perform :: proc(curl_handle: ^Curl_Handle, verbose_mode: bool) -> curl.code {
 		print_log_msg("[https] url: %s\n", curl_handle.url)
 		for &i in curl_handle.headers {
 			print_log_msg("[https] - header: %s\n", i)
+		}
+		for &i in curl_handle.parameters {
+			print_log_msg("[https] - param: %s\n", i)
 		}
 	}
 	res := curl.easy_perform(curl_handle.hcurl)

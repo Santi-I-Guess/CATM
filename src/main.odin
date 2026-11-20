@@ -37,10 +37,10 @@ get_options :: proc(args: []string, allocator := context.allocator) -> Options {
 			curr_cmd = .List_Assignments
 		} else if arg == "list-courses" {
 			curr_cmd = .List_Courses
-		} else if arg == "update-assignments" {
-			curr_cmd = .Update_Assignments
-		} else if arg == "update-courses" {
-			curr_cmd = .Update_Courses
+		} else if arg == "query-assignments" {
+			curr_cmd = .Query_Assignments
+		} else if arg == "query-courses" {
+			curr_cmd = .Query_Courses
 		} else {
 			print_error_msg("unknown argument \"%s\"\n", arg)
 			os.exit(1)
@@ -100,16 +100,16 @@ main :: proc() {
 		print_help()
 		os.exit(1)
 	case .Dump_Config:
-		cmd_dump_config(&options, allocator=context.allocator)
+		cmd_dump_config(&options, context.allocator)
 	case .Generate_Config:
-		cmd_generate_config(&options, allocator=context.allocator)
+		cmd_generate_config(&options, context.allocator)
 	case .List_Assignments:
-		cmd_list_assignments()
+		cmd_list_assignments(&options, context.allocator)
 	case .List_Courses:
-		cmd_list_courses()
-	case .Update_Assignments:
-		cmd_update_assignments()
-	case .Update_Courses:
-		cmd_update_courses(&options, allocator=context.allocator)
+		cmd_list_courses(&options, context.allocator)
+	case .Query_Assignments:
+		cmd_query_assignments(&options, context.allocator)
+	case .Query_Courses:
+		cmd_query_courses(&options, context.allocator)
 	}
 }
